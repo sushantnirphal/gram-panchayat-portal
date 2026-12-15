@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ढोकी ग्रामपंचायत, जि. धाराशिव — डिजिटल नागरिक पोर्टल (डेमो)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    crossorigin=""
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top Utility Bar -->
+  <div class="utility-bar">
+    <div class="container utility-inner">
+      <div class="utility-left">
+        <span class="badge-demo" data-i18n="demoBadge">डेमो पोर्टल</span>
+        <span data-i18n="utilityHours">ग्रामपंचायत कार्यालय ढोकी • वेळ: सोमवार ते शनिवार, सकाळी १०:०० ते सायं. ५:३०</span>
+      </div>
+      <div class="utility-right">
+        <a href="#complaints" class="utility-link" data-i18n="helplineText">तक्रार हेल्पलाईन: +91 98765 43210</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Header / Navigation -->
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="#overview" class="brand">
+        <div class="brand-emblem" aria-hidden="true">ढोकी</div>
+        <div>
+          <div class="brand-title" data-i18n="brandTitle">ढोकी ग्रामपंचायत</div>
+          <div class="brand-sub" data-i18n="brandSub">ता. धाराशिव, जि. धाराशिव, महाराष्ट्र • पिन: ४१३५०८</div>
+        </div>
+      </a>
+
+      <div class="header-right">
+        <nav id="mainNav" class="main-nav" aria-label="Primary Navigation">
+          <a href="#overview" data-i18n="navOverview">मुख्यपृष्ठ</a>
+          <a href="#about-panchayat" data-i18n="navAbout">माहिती व पदाधिकारी</a>
+          <a href="#works" data-i18n="navWorks">विकास कामे</a>
+          <a href="#schemes" data-i18n="navSchemes">शासकीय योजना</a>
+          <a href="#map-section" data-i18n="navMap">गाव नकाशा</a>
+          <a href="#complaints" class="nav-cta" data-i18n="navComplaint">तक्रार नोंदवा</a>
+        </nav>
+
+        <div class="lang-switch" role="group" aria-label="Language Switcher">
+          <button id="langMrBtn" class="lang-btn active" type="button">मराठी</button>
+          <button id="langEnBtn" class="lang-btn" type="button">English</button>
+        </div>
+
+        <button
+          id="navToggle"
+          class="nav-toggle"
+          type="button"
+          aria-label="Toggle navigation menu"
+          aria-expanded="false"
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section id="overview" class="hero">
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <div class="eyebrow" data-i18n="heroEyebrow">पारदर्शक व डिजिटल ग्रामस्वराज्य — ढोकी, जि. धाराशिव</div>
+          <h1 data-i18n="heroTitle">गावातील विकासकामे, शासकीय योजना, गाव नकाशा व तक्रार निवारण एकाच ठिकाणी</h1>
+          <p class="hero-desc" data-i18n="heroDesc">
+            ढोकी ग्रामपंचायतीतील सुरू असलेली आणि पूर्ण झालेली विकासकामे पहा, केंद्र व राज्य शासनाच्या योजनांची पात्रता तपासा, नकाशावर ग्रामपंचायत भवन व जिल्हा परिषद शाळेचे ठिकाण पहा आणि WhatsApp किंवा ईमेलद्वारे थेट तक्रार पाठवा.
+          </p>
+          <div class="hero-actions">
+            <a href="#works" class="btn btn-primary" data-i18n="heroBtnWorks">विकास कामे पहा</a>
+            <a href="#map-section" class="btn btn-secondary" data-i18n="heroBtnMap">गाव नकाशा पहा</a>
+            <a href="#complaints" class="btn btn-accent" data-i18n="heroBtnComplain">तक्रार पाठवा</a>
+          </div>
+        </div>
+
+        <div class="hero-stats" aria-label="Gram Panchayat Summary Statistics">
+          <div class="stat-card">
+            <div class="stat-label" data-i18n="statOngoingLabel">सुरू असलेली कामे</div>
+            <div class="stat-value" id="statOngoing">4</div>
+            <div class="stat-meta" data-i18n="statOngoingMeta">गावातील विविध प्रभागांत प्रगतीपथावर</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label" data-i18n="statCompletedLabel">पूर्ण झालेली कामे</div>
+            <div class="stat-value" id="statCompleted">4</div>
+            <div class="stat-meta" data-i18n="statCompletedMeta">आर्थिक वर्ष २०२५–२६ मध्ये पूर्ण</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label" data-i18n="statSchemesLabel">शासकीय योजना</div>
+            <div class="stat-value" id="statSchemes">6</div>
+            <div class="stat-meta" data-i18n="statSchemesMeta">केंद्र व राज्य शासन योजना</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label" data-i18n="statPopLabel">लोकसंख्या (जनगणना २०११)</div>
+            <div class="stat-value">15,303</div>
+            <div class="stat-meta" data-i18n="statPopMeta">ता. धाराशिव • पिन: ४१३५०८</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Public Notice Ticker -->
+    <section class="notice-strip" aria-label="Public Notices">
+      <div class="container notice-inner">
+        <span class="notice-tag" data-i18n="noticeTag">सूचना फलक</span>
+        <div class="notice-items" id="noticeItems"></div>
+      </div>
+    </section>
+
+    <!-- About Dhoki Gram Panchayat + Sarpanch & Secretary Info with Photos -->
+    <section id="about-panchayat" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker" data-i18n="aboutKicker">ढोकी ग्रामपंचायत परिचय</span>
+            <h2 data-i18n="aboutTitle">ग्रामपंचायत माहिती, सरपंच व ग्रामपंचायत सचिव</h2>
+          </div>
+          <p class="section-subtitle" data-i18n="aboutSubtitle">
+            धाराशिव जिल्ह्यातील ढोकी गावची प्रशासकीय माहिती, पदाधिकारी व कार्यालयीन संपर्क तपशील.
+          </p>
+        </div>
+
+        <!-- About Village & Bhavan Card -->
+        <div class="card about-panchayat-card">
+          <div class="about-photo-wrap">
+            <img
+              src="assets/panchayat-bhavan.jpg"
+              alt="Dhoki Gram Panchayat Bhavan"
+              class="about-photo"
+            />
+            <span class="photo-caption-badge" data-i18n="bhavanBadge">ढोकी ग्रामपंचायत भवन (प्रतीकात्मक फोटो)</span>
+          </div>
+          <div class="about-content">
+            <h3 data-i18n="aboutCardHeading">ढोकी ग्रामपंचायत (ता. धाराशिव, जि. धाराशिव)</h3>
+            <p class="about-text" data-i18n="aboutCardDesc">
+              ढोकी हे महाराष्ट्र राज्यातील धाराशिव (पूर्वीचे उस्मानाबाद) जिल्ह्यातील धाराशिव तालुक्यातील एक प्रमुख व ऐतिहासिक गाव आहे. २०११ च्या जनगणनेनुसार गावाची लोकसंख्या १५,३०३ आहे. ढोकी येथे स्वतःचे रेल्वे स्टेशन, प्राथमिक आरोग्य केंद्र, जिल्हा परिषद शाळा, हायस्कूल आणि विविध शासकीय सेवा उपलब्ध आहेत.
+            </p>
+            <div class="about-highlights">
+              <div class="highlight-pill">
+                <span data-i18n="hlLocLabel">तालुका व जिल्हा</span>
+                <strong data-i18n="hlLocVal">ता. धाराशिव, जि. धाराशिव</strong>
+              </div>
+              <div class="highlight-pill">
+                <span data-i18n="hlPinLabel">पिन कोड व अक्षांश-रेखांश</span>
+                <strong data-i18n="hlPinVal">४१३५०८ • 18.2786° N, 76.0536° E</strong>
+              </div>
+              <div class="highlight-pill">
+                <span data-i18n="hlConnLabel">दळणवळण सुविधा</span>
+                <strong data-i18n="hlConnVal">ढोकी रेल्वे स्टेशन व मुख्य रस्ते मार्ग</strong>
+              </div>
+              <div class="highlight-pill">
+                <span data-i18n="hlFacLabel">शिक्षण व आरोग्य</span>
+                <strong data-i18n="hlFacVal">जि. प. शाळा, हायस्कूल व प्रा. आरोग्य केंद्र</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Featured Leadership with Photos: Sarpanch & Gram Panchayat Secretary -->
+        <div class="leadership-grid">
+          <article class="card leader-card sarpanch-card">
+            <div class="leader-photo-box">
+              <img
+                src="assets/sarpanch.jpg"
+                alt="Sarpanch Portrait"
+                class="leader-photo"
+              />
+            </div>
+            <div>
+              <div class="official-role" data-i18n="sarpanchRole">मा. सरपंच • ग्रामपंचायत ढोकी</div>
+              <h3 data-i18n="sarpanchName">श्री. पाटील (नमुना प्रोफाइल)</h3>
+              <p class="official-detail" data-i18n="sarpanchDesc">
+                गावाच्या सर्वांगीण विकासकामांचे नियोजन, ग्रामसभा अध्यक्षपद व नागरिक तक्रारींचे निराकरण.
+              </p>
+              <div class="official-meta">
+                <span data-i18n="sarpanchHours">भेटण्याची वेळ: सोम ते शुक्र (सकाळी ११ ते दुपारी ३)</span>
+                <span data-i18n="sarpanchPhone">संपर्क (डेमो): +91 98220 11223</span>
+                <span data-i18n="sarpanchWard">कार्यालय: ग्रामपंचायत भवन, ढोकी</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="card leader-card">
+            <div class="leader-photo-box">
+              <img
+                src="assets/secretary.jpg"
+                alt="Gram Panchayat Secretary Portrait"
+                class="leader-photo"
+              />
+            </div>
+            <div>
+              <div class="official-role" data-i18n="secretaryRole">ग्रामपंचायत सचिव (ग्रामसेवक) • ढोकी</div>
+              <h3 data-i18n="secretaryName">श्री. कुलकर्णी (नमुना प्रोफाइल)</h3>
+              <p class="official-detail" data-i18n="secretaryDesc">
+                ग्रामपंचायत प्रशासन, जन्म-मृत्यू व रहिवासी दाखले, घरपट्टी/पाणीपट्टी व शासकीय योजनांची अंमलबजावणी.
+              </p>
+              <div class="official-meta">
+                <span data-i18n="secretaryHours">कार्यालयीन वेळ: सोम ते शनि (सकाळी १० ते सायं. ५:३०)</span>
+                <span data-i18n="secretaryPhone">संपर्क (डेमो): +91 98765 43210</span>
+                <span>Email: gp.dhoki.demo@example.com</span>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Additional Office Bearers & Civic Summary -->
+        <div class="sub-officials-grid">
+          <div class="card official-card">
+            <div class="official-role" data-i18n="upSarpanchRole">उपसरपंच व बांधकाम समिती</div>
+            <h3 data-i18n="upSarpanchName">मा. उपसरपंच (नमुना नाव)</h3>
+            <p class="official-detail" data-i18n="upSarpanchDesc">रस्ते, गटारे, पथदिवे व पाणीपुरवठा कामांची पाहणी व प्रभाग समन्वय.</p>
+            <div class="official-meta">
+              <span data-i18n="upSarpanchHours">वेळ: मंगळ, गुरु, शनि (सकाळी १० ते दुपारी २)</span>
+              <span data-i18n="upSarpanchPhone">संपर्क (डेमो): +91 98220 44556</span>
+            </div>
+          </div>
+
+          <div class="card official-card">
+            <div class="official-role" data-i18n="servicesRole">नागरिक ई-सेवा केंद्र</div>
+            <h3 data-i18n="servicesTitle">ग्रामपंचायत उपलब्ध दाखले व सेवा</h3>
+            <ul class="facts-list" id="citizenServicesList"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Development Works Section -->
+    <section id="works" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker" data-i18n="worksKicker">पारदर्शकता डॅशबोर्ड</span>
+            <h2 data-i18n="worksTitle">ढोकी ग्रामपंचायत विकास कामे</h2>
+          </div>
+          <p class="section-subtitle" data-i18n="worksSubtitle">
+            गावात सुरू असलेली कामे, पूर्ण झालेली कामे आणि मंजूर आगामी प्रकल्पांची सविस्तर माहिती.
+          </p>
+        </div>
+
+        <!-- Filters & Search -->
+        <div class="toolbar">
+          <div class="filter-tabs" role="tablist" aria-label="Filter works by status">
+            <button class="filter-tab active" data-work-filter="all" type="button" data-i18n="filterAllWorks">सर्व कामे</button>
+            <button class="filter-tab" data-work-filter="ongoing" type="button" data-i18n="filterOngoing">सुरू असलेली</button>
+            <button class="filter-tab" data-work-filter="completed" type="button" data-i18n="filterCompleted">पूर्ण झालेली</button>
+            <button class="filter-tab" data-work-filter="planned" type="button" data-i18n="filterPlanned">नियोजित</button>
+          </div>
+
+          <div class="toolbar-inputs">
+            <select id="workWardFilter" aria-label="Filter works by ward"></select>
+            <input
+              id="workSearchInput"
+              type="search"
+              placeholder="काम, प्रभाग, रस्ता किंवा शाळा शोधा..."
+              aria-label="Search development works"
+            />
+          </div>
+        </div>
+
+        <div id="worksGrid" class="works-grid" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- Government Schemes Section -->
+    <section id="schemes" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker" data-i18n="schemesKicker">नागरिक कल्याणकारी योजना</span>
+            <h2 data-i18n="schemesTitle">शासकीय योजना व पात्रता माहिती</h2>
+          </div>
+          <p class="section-subtitle" data-i18n="schemesSubtitle">
+            केंद्र व महाराष्ट्र शासनाकडून ढोकी ग्रामपंचायतीमार्फत राबविल्या जाणाऱ्या प्रमुख योजना.
+          </p>
+        </div>
+
+        <div class="toolbar">
+          <div class="filter-tabs" role="tablist" aria-label="Filter schemes by category">
+            <button class="filter-tab active" data-scheme-filter="all" type="button" data-i18n="schemeAll">सर्व योजना</button>
+            <button class="filter-tab" data-scheme-filter="Housing" type="button" data-i18n="schemeHousing">घरकुल</button>
+            <button class="filter-tab" data-scheme-filter="Employment" type="button" data-i18n="schemeEmployment">रोजगार</button>
+            <button class="filter-tab" data-scheme-filter="Water & Sanitation" type="button" data-i18n="schemeWater">पाणी व स्वच्छता</button>
+            <button class="filter-tab" data-scheme-filter="Agriculture" type="button" data-i18n="schemeAgri">शेती</button>
+            <button class="filter-tab" data-scheme-filter="Health & Education" type="button" data-i18n="schemeHealthEdu">आरोग्य व शिक्षण</button>
+          </div>
+        </div>
+
+        <div id="schemesGrid" class="schemes-grid" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- Interactive Village Map Section -->
+    <section id="map-section" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker" data-i18n="mapKicker">गाव नकाशा व महत्त्वाची ठिकाणे</span>
+            <h2 data-i18n="mapTitle">ढोकी गावाचा संवादात्मक नकाशा (शाळा, ग्रामपंचायत व कामे)</h2>
+          </div>
+          <p class="section-subtitle" data-i18n="mapSubtitle">
+            ढोकी ग्रामपंचायत भवन, जिल्हा परिषद शाळा, प्राथमिक आरोग्य केंद्र, रेल्वे स्टेशन आणि विकासकामांची ठिकाणे नकाशावर पहा.
+          </p>
+        </div>
+
+        <div class="map-controls">
+          <div class="filter-tabs" role="tablist" aria-label="Filter map landmarks">
+            <button class="filter-tab active" data-map-filter="all" type="button" data-i18n="mapAll">सर्व ठिकाणे</button>
+            <button class="filter-tab" data-map-filter="panchayat" type="button" data-i18n="mapGp">ग्रामपंचायत</button>
+            <button class="filter-tab" data-map-filter="school" type="button" data-i18n="mapSchool">शाळा व अंगणवाडी</button>
+            <button class="filter-tab" data-map-filter="civic" type="button" data-i18n="mapCivic">आरोग्य, पाणी व स्टेशन</button>
+            <button class="filter-tab" data-map-filter="work" type="button" data-i18n="mapWorks">कामाची ठिकाणे</button>
+          </div>
+
+          <div class="map-mode-switch" role="group" aria-label="Map display mode">
+            <button id="btnVillageLayoutMap" class="mode-btn active" type="button" data-i18n="mapModeLayout">
+              गाव नकाशा (ऑफलाईन)
+            </button>
+            <button id="btnLiveGeoMap" class="mode-btn" type="button" data-i18n="mapModeLive">
+              लाईव्ह नकाशा (ढोकी GPS)
+            </button>
+          </div>
+        </div>
+
+        <div class="map-workspace">
+          <!-- Map Viewport -->
+          <div class="map-frame card">
+            <!-- Offline-ready Interactive SVG Village Map -->
+            <div id="svgMapContainer" class="svg-map-container">
+              <svg
+                id="villageSvgMap"
+                viewBox="0 0 900 520"
+                class="village-svg"
+                role="img"
+                aria-label="Interactive Village Map of Dhoki, Dharashiv"
+              >
+                <defs>
+                  <pattern id="fieldGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+                    <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#e2e8f0" stroke-width="0.8" />
+                  </pattern>
+                </defs>
+
+                <!-- Base Village Land -->
+                <rect width="900" height="520" fill="#f8fafc" rx="14" />
+                <rect width="900" height="520" fill="url(#fieldGrid)" rx="14" />
+
+                <!-- Stream / Canal -->
+                <path
+                  d="M 0 435 Q 230 395, 470 442 T 900 415 L 900 520 L 0 520 Z"
+                  fill="#dbeafe"
+                  opacity="0.9"
+                />
+                <text x="610" y="480" class="map-water-label" id="svgRiverLabel">स्थानिक ओढा / पाणी साठा परिसर</text>
+
+                <!-- Farm Zones -->
+                <rect x="28" y="34" width="185" height="110" rx="10" fill="#fff7ed" stroke="#fed7aa" />
+                <text x="48" y="92" class="map-zone-label" id="svgNorthFarm">उत्तर शेती क्षेत्र (प्रभाग ६)</text>
+
+                <rect x="680" y="34" width="190" height="120" rx="10" fill="#fff7ed" stroke="#fed7aa" />
+                <text x="700" y="92" class="map-zone-label" id="svgEastFarm">पूर्व शिवार (प्रभाग ५)</text>
+
+                <!-- Residential Ward Clusters -->
+                <rect x="235" y="150" width="210" height="115" rx="12" fill="#eff6ff" stroke="#bfdbfe" />
+                <text x="250" y="175" class="map-zone-label" id="svgWard12">प्रभाग १ व २ वस्ती</text>
+
+                <rect x="470" y="150" width="205" height="115" rx="12" fill="#eff6ff" stroke="#bfdbfe" />
+                <text x="485" y="175" class="map-zone-label" id="svgWard34">प्रभाग ३ व ४ वस्ती</text>
+
+                <!-- Railway Line near Dhoki Station -->
+                <path d="M 30 398 L 870 398" stroke="#0b1f4d" stroke-width="4" stroke-dasharray="10 6" />
+
+                <!-- Roads -->
+                <path d="M 20 290 L 880 290" stroke="#1e3a8a" stroke-width="18" stroke-linecap="round" />
+                <path d="M 20 290 L 880 290" stroke="#ffffff" stroke-width="2" stroke-dasharray="12 10" />
+                <text x="305" y="276" class="map-road-label" id="svgMainRoad">ढोकी मुख्य रस्ता (धाराशिव महामार्ग जोड रस्ता)</text>
+
+                <path d="M 455 30 L 455 440" stroke="#475569" stroke-width="13" stroke-linecap="round" />
+                <path d="M 225 140 L 225 405" stroke="#94a3b8" stroke-width="8" stroke-linecap="round" />
+                <path d="M 685 160 L 685 390" stroke="#94a3b8" stroke-width="8" stroke-linecap="round" />
+
+                <!-- Dynamic Pins Layer -->
+                <g id="svgPinsLayer"></g>
+              </svg>
+
+              <div class="map-legend">
+                <span><i class="dot dot-panchayat"></i> <span data-i18n="legGp">ग्रामपंचायत</span></span>
+                <span><i class="dot dot-school"></i> <span data-i18n="legSchool">शाळा / अंगणवाडी</span></span>
+                <span><i class="dot dot-civic"></i> <span data-i18n="legCivic">आरोग्य / पाणी / स्टेशन</span></span>
+                <span><i class="dot dot-work"></i> <span data-i18n="legWork">सुरू कामाचे ठिकाण</span></span>
+              </div>
+            </div>
+
+            <!-- Live Leaflet Map Container -->
+            <div id="leafletMapContainer" class="leaflet-map-container hidden">
+              <div id="leafletMap" class="leaflet-map"></div>
+              <div id="leafletStatusBanner" class="leaflet-status-banner hidden" data-i18n="leafletFallback">
+                लाईव्ह नकाशा लोड होऊ शकला नाही (इंटरनेट उपलब्ध नसल्यास). कृपया 'गाव नकाशा (ऑफलाईन)' पर्याय वापरा.
+              </div>
+            </div>
+          </div>
+
+          <!-- Location Inspector Sidebar -->
+          <aside class="map-inspector card" aria-live="polite">
+            <div class="inspector-header">
+              <span class="inspector-badge" id="locBadge">ग्रामपंचायत</span>
+              <h3 id="locTitle">नकाशावर ठिकाण निवडा</h3>
+              <p id="locAddress" class="loc-address"></p>
+            </div>
+            <p id="locDesc" class="loc-desc"></p>
+            <div class="loc-meta-grid" id="locMeta"></div>
+            <div class="inspector-actions">
+              <a
+                id="locDirectionsLink"
+                href="#"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-secondary btn-sm"
+                data-i18n="btnGmaps"
+              >
+                Google Maps वर पहा
+              </a>
+              <button id="locComplainBtn" type="button" class="btn btn-primary btn-sm" data-i18n="btnReportHere">
+                येथील तक्रार नोंदवा
+              </button>
+            </div>
+
+            <hr class="divider-line" />
+            <div class="quick-places-title" data-i18n="quickPlacesTitle">महत्त्वाच्या ठिकाणांवर थेट जा</div>
+            <div id="quickPlaceList" class="quick-place-list"></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Citizen Complaint Desk (Email & WhatsApp) -->
+    <section id="complaints" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker" data-i18n="compKicker">नागरिक तक्रार निवारण कक्ष</span>
+            <h2 data-i18n="compTitle">WhatsApp किंवा ईमेलद्वारे तक्रार पाठवा</h2>
+          </div>
+          <p class="section-subtitle" data-i18n="compSubtitle">
+            खालील फॉर्ममध्ये तक्रारीची माहिती भरा आणि ढोकी ग्रामपंचायतीच्या WhatsApp नंबरवर किंवा अधिकृत ईमेलवर थेट पाठवा.
+          </p>
+        </div>
+
+        <div class="complaint-layout">
+          <!-- Complaint Form Card -->
+          <div class="card complaint-form-card">
+            <div class="recipient-settings">
+              <div class="recipient-header">
+                <div>
+                  <strong data-i18n="recTitle">अधिकृत संपर्क (डेमो चाचणीसाठी बदलता येतील)</strong>
+                </div>
+                <button id="toggleRecipientsBtn" type="button" class="link-btn" data-i18n="btnEditContacts">संपर्क बदला</button>
+              </div>
+              <div id="recipientCurrent" class="recipient-summary">
+                WhatsApp: <code id="displayWa">+91 9876543210</code> • Email: <code id="displayEmail">gp.dhoki.demo@example.com</code>
+              </div>
+              <div id="recipientEditBox" class="recipient-edit hidden">
+                <div class="form-row">
+                  <label>
+                    <span data-i18n="lblWaInput">ग्रामपंचायत WhatsApp नंबर (91 सह)</span>
+                    <input id="officialWaInput" type="text" value="919876543210" placeholder="उदा. 919876543210" />
+                  </label>
+                  <label>
+                    <span data-i18n="lblEmailInput">ग्रामपंचायत अधिकृत ईमेल</span>
+                    <input id="officialEmailInput" type="email" value="gp.dhoki.demo@example.com" />
+                  </label>
+                </div>
+                <button id="saveRecipientsBtn" type="button" class="btn btn-secondary btn-sm" data-i18n="btnSaveContacts">
+                  संपर्क जतन करा
+                </button>
+              </div>
+            </div>
+
+            <form id="complaintForm" novalidate>
+              <div class="form-row">
+                <label>
+                  <span data-i18n="lblName">तुमचे पूर्ण नाव *</span>
+                  <input id="cName" type="text" required placeholder="उदा. रमेश जाधव" />
+                </label>
+                <label>
+                  <span data-i18n="lblPhone">मोबाईल नंबर *</span>
+                  <input id="cPhone" type="tel" required placeholder="उदा. 98765 43210" />
+                </label>
+              </div>
+
+              <div class="form-row">
+                <label>
+                  <span data-i18n="lblWard">प्रभाग / परिसर *</span>
+                  <select id="cWard" required></select>
+                </label>
+                <label>
+                  <span data-i18n="lblCat">तक्रारीचा विषय *</span>
+                  <select id="cCategory" required></select>
+                </label>
+              </div>
+
+              <div class="form-row">
+                <label>
+                  <span data-i18n="lblLoc">नेमके ठिकाण / खूण</span>
+                  <input id="cLocation" type="text" placeholder="उदा. ढोकी जिल्हा परिषद शाळेजवळ" />
+                </label>
+                <label>
+                  <span data-i18n="lblPriority">तातडीची पातळी</span>
+                  <select id="cPriority"></select>
+                </label>
+              </div>
+
+              <label>
+                <span data-i18n="lblDesc">समस्येचे सविस्तर वर्णन *</span>
+                <textarea
+                  id="cDescription"
+                  rows="4"
+                  required
+                  placeholder="समस्येची सविस्तर माहिती लिहा (उदा. शाळेजवळ पिण्याच्या पाण्याची पाईपलाईन २ दिवसांपासून गळती होत आहे)..."
+                ></textarea>
+              </label>
+
+              <div id="formError" class="form-error hidden" role="alert"></div>
+
+              <div class="complaint-actions">
+                <button id="sendWhatsappBtn" type="button" class="btn btn-whatsapp" data-i18n="btnSendWa">
+                  WhatsApp वर पाठवा
+                </button>
+                <button id="sendEmailBtn" type="button" class="btn btn-email" data-i18n="btnSendEmail">
+                  Email ने पाठवा
+                </button>
+                <button id="copyComplaintBtn" type="button" class="btn btn-secondary" data-i18n="btnCopyMsg">
+                  संदेश कॉपी करा
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Preview & Local Demo Tracker -->
+          <div class="complaint-sidebar">
+            <div class="card preview-card">
+              <h3 data-i18n="previewTitle">पाठवल्या जाणाऱ्या तक्रारीचा नमुना</h3>
+              <p class="muted-small" data-i18n="previewHint">
+                WhatsApp किंवा Email बटनावर क्लिक केल्यावर खालील तयार संदेश आपोआप पाठवला जातो.
+              </p>
+              <pre id="complaintPreview" class="message-preview"></pre>
+              <div id="actionFeedback" class="action-feedback hidden" role="status"></div>
+            </div>
+
+            <div class="card tracker-card">
+              <div class="tracker-header">
+                <h3 data-i18n="logTitle">नोंदवलेल्या तक्रारींची यादी (डेमो)</h3>
+                <button id="clearLogBtn" type="button" class="link-btn" data-i18n="btnClearLog">यादी साफ करा</button>
+              </div>
+              <div id="complaintLogList" class="complaint-log-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong data-i18n="footerTitle">ढोकी ग्रामपंचायत डिजिटल नागरिक पोर्टल (ता. धाराशिव, जि. धाराशिव) — डेमो</strong>
+        <p data-i18n="footerDesc">गावातील विकासकामे, शासकीय योजना, गाव नकाशा व WhatsApp/Email तक्रार प्रणालीसाठी नमुना डिजिटल पोर्टल.</p>
+      </div>
+      <div class="footer-links">
+        <a href="#overview" data-i18n="navOverview">मुख्यपृष्ठ</a>
+        <a href="#about-panchayat" data-i18n="navAbout">माहिती व पदाधिकारी</a>
+        <a href="#works" data-i18n="navWorks">विकास कामे</a>
+        <a href="#schemes" data-i18n="navSchemes">शासकीय योजना</a>
+        <a href="#map-section" data-i18n="navMap">गाव नकाशा</a>
+        <a href="#complaints" data-i18n="navComplaint">तक्रार नोंदवा</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scheme Detail Modal -->
+  <div id="schemeModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalSchemeTitle">
+    <div class="modal-backdrop" id="modalBackdrop"></div>
+    <div class="modal-dialog card">
+      <button id="closeModalBtn" class="modal-close" type="button" aria-label="Close modal">×</button>
+      <span id="modalSchemeDept" class="badge-dept"></span>
+      <h3 id="modalSchemeTitle"></h3>
+      <p id="modalSchemeBenefit" class="modal-benefit"></p>
+      <div class="modal-section">
+        <h4 data-i18n="modalEligHeading">पात्रता निकष</h4>
+        <p id="modalSchemeEligibility"></p>
+      </div>
+      <div class="modal-section">
+        <h4 data-i18n="modalDocsHeading">आवश्यक कागदपत्रे</h4>
+        <ul id="modalSchemeDocs"></ul>
+      </div>
+      <div class="modal-section">
+        <h4 data-i18n="modalApplyHeading">अर्ज कसा करावा</h4>
+        <p id="modalSchemeApply"></p>
+      </div>
+      <div class="modal-footer">
+        <button id="modalAskSchemeBtn" type="button" class="btn btn-primary" data-i18n="modalAskBtn">
+          या योजनेसाठी तक्रार/चौकशी कक्षात विचारा
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="app.js"></script>
+</body>
+</html>
